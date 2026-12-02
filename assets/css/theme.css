@@ -638,6 +638,48 @@ h6 {
   box-shadow: 0 3px 10px rgba(162, 13, 36, 0.35);
 }
 
+/* Multi-City Add / Remove Leg Buttons */
+.btn-add-leg {
+  background: rgba(8, 38, 76, 0.06);
+  color: var(--color-navy);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.45rem 1rem;
+  border-radius: 50px;
+  border: 1px dashed rgba(8, 38, 76, 0.25);
+  transition: var(--transition-base);
+}
+
+.btn-add-leg:hover:not(:disabled) {
+  background: rgba(162, 13, 36, 0.08);
+  color: var(--color-dark-red);
+  border-color: var(--color-dark-red);
+}
+
+.btn-add-leg:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-remove-leg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  transition: var(--transition-base);
+}
+
+.btn-remove-leg:hover {
+  background: rgba(162, 13, 36, 0.08);
+  color: var(--color-dark-red);
+  border-color: rgba(162, 13, 36, 0.3);
+}
+
 .airplane-icon-turn {
   transform: rotate(45deg);
   display: inline-block;

@@ -285,22 +285,84 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // =========================================================================
-  // 6. TRIP TYPE SELECTOR (Round Trip vs One Way)
+  // 6. TRIP TYPE SELECTOR (Round Trip vs One Way vs Multi City)
   // =========================================================================
   const btnRoundTrip = document.getElementById('btnRoundTrip');
   const btnOneWay = document.getElementById('btnOneWay');
+  const btnMultiCity = document.getElementById('btnMultiCity');
   const tripTypeInput = document.getElementById('tripTypeInput');
+  const singleRouteRow = document.getElementById('singleRouteRow');
+  const multiCityContainer = document.getElementById('multiCityContainer');
+  const multiCityLegs = document.getElementById('multiCityLegs');
+  const btnAddFlightLeg = document.getElementById('btnAddFlightLeg');
   const returnDateCol = document.getElementById('returnDateCol');
   const returnDateInput = document.getElementById('returnDate');
+  const departureDateInput = document.getElementById('departureDate');
+
+  function setSingleRouteEnabled(enabled) {
+    if (singleRouteRow) {
+      singleRouteRow.classList.toggle('d-none', !enabled);
+    }
+    [fromAirportInput, toAirportInput, departureDateInput].forEach(function (el) {
+      if (!el) return;
+      if (enabled) {
+        el.removeAttribute('disabled');
+        el.setAttribute('required', 'required');
+      } else {
+        el.setAttribute('disabled', 'disabled');
+        el.removeAttribute('required');
+      }
+    });
+  }
+
+  function setMultiCityEnabled(enabled) {
+    if (!multiCityContainer) return;
+    multiCityContainer.classList.toggle('d-none', !enabled);
+    const inputs = multiCityContainer.querySelectorAll('input');
+    inputs.forEach(function (el) {
+      if (enabled) {
+        el.removeAttribute('disabled');
+        el.setAttribute('required', 'required');
+      } else {
+        el.setAttribute('disabled', 'disabled');
+        el.removeAttribute('required');
+      }
+    });
+  }
+
+  function updateMultiCityLegUI() {
+    if (!multiCityLegs) return;
+    const legs = multiCityLegs.querySelectorAll('.multi-city-leg');
+    const canRemove = legs.length > 2;
+    legs.forEach(function (leg, idx) {
+      const num = idx + 1;
+      leg.setAttribute('data-leg-index', num);
+      const label = leg.querySelector('.route-box-from .input-label');
+      if (label) {
+        label.textContent = 'FLIGHT ' + num + ' \u00B7 FROM';
+      }
+      const removeBtn = leg.querySelector('.btn-remove-leg');
+      if (removeBtn) {
+        removeBtn.classList.toggle('d-none', !canRemove);
+      }
+    });
+    if (btnAddFlightLeg) {
+      btnAddFlightLeg.disabled = legs.length >= 6;
+    }
+  }
 
   if (btnRoundTrip && btnOneWay && tripTypeInput) {
     btnRoundTrip.addEventListener('click', function () {
       btnRoundTrip.classList.add('active');
       btnOneWay.classList.remove('active');
+      if (btnMultiCity) btnMultiCity.classList.remove('active');
       tripTypeInput.value = 'round-trip';
 
+      setSingleRouteEnabled(true);
+      setMultiCityEnabled(false);
+
       if (returnDateCol) {
-        returnDateCol.classList.remove('date-disabled');
+        returnDateCol.classList.remove('date-disabled', 'd-none');
       }
       if (returnDateInput) {
         returnDateInput.removeAttribute('disabled');
@@ -310,13 +372,90 @@ document.addEventListener('DOMContentLoaded', function () {
     btnOneWay.addEventListener('click', function () {
       btnOneWay.classList.add('active');
       btnRoundTrip.classList.remove('active');
+      if (btnMultiCity) btnMultiCity.classList.remove('active');
       tripTypeInput.value = 'one-way';
 
+      setSingleRouteEnabled(true);
+      setMultiCityEnabled(false);
+
       if (returnDateCol) {
+        returnDateCol.classList.remove('d-none');
         returnDateCol.classList.add('date-disabled');
       }
       if (returnDateInput) {
         returnDateInput.setAttribute('disabled', 'disabled');
+      }
+    });
+
+    if (btnMultiCity) {
+      btnMultiCity.addEventListener('click', function () {
+        btnMultiCity.classList.add('active');
+        btnRoundTrip.classList.remove('active');
+        btnOneWay.classList.remove('active');
+        tripTypeInput.value = 'multi-city';
+
+        setSingleRouteEnabled(false);
+        if (returnDateCol) {
+          returnDateCol.classList.add('d-none');
+        }
+        if (returnDateInput) {
+          returnDateInput.setAttribute('disabled', 'disabled');
+        }
+        setMultiCityEnabled(true);
+        updateMultiCityLegUI();
+      });
+    }
+  }
+
+  if (btnAddFlightLeg && multiCityLegs) {
+    btnAddFlightLeg.addEventListener('click', function () {
+      const legs = multiCityLegs.querySelectorAll('.multi-city-leg');
+      if (legs.length >= 6) return;
+
+      const lastLeg = legs[legs.length - 1];
+      const newLeg = lastLeg.cloneNode(true);
+      const lastDest = lastLeg.querySelector('.multi-destination');
+      const newOrigin = newLeg.querySelector('.multi-origin');
+      const newDest = newLeg.querySelector('.multi-destination');
+      const newDate = newLeg.querySelector('.multi-date');
+
+      if (newOrigin) {
+        newOrigin.value = lastDest ? lastDest.value : '';
+      }
+      if (newDest) {
+        newDest.value = '';
+      }
+      if (newDate && lastLeg.querySelector('.multi-date')) {
+        newDate.value = lastLeg.querySelector('.multi-date').value;
+      }
+
+      multiCityLegs.appendChild(newLeg);
+      updateMultiCityLegUI();
+    });
+
+    multiCityLegs.addEventListener('click', function (e) {
+      const removeBtn = e.target.closest('.btn-remove-leg');
+      if (removeBtn) {
+        const legs = multiCityLegs.querySelectorAll('.multi-city-leg');
+        if (legs.length > 2) {
+          const leg = removeBtn.closest('.multi-city-leg');
+          if (leg) leg.remove();
+          updateMultiCityLegUI();
+        }
+        return;
+      }
+
+      const swapBtn = e.target.closest('.btn-swap-multi');
+      if (swapBtn) {
+        const leg = swapBtn.closest('.multi-city-leg');
+        if (!leg) return;
+        const origin = leg.querySelector('.multi-origin');
+        const dest = leg.querySelector('.multi-destination');
+        if (origin && dest) {
+          const tmp = origin.value;
+          origin.value = dest.value;
+          dest.value = tmp;
+        }
       }
     });
   }

@@ -88,6 +88,9 @@ Unlock private consolidator fares and unpublished lie-flat cabin inventory to In
             <button type="button" class="btn btn-trip-pill" id="btnOneWay" data-trip-type="one-way">
               <i class="bi bi-airplane-fill me-1 airplane-icon-turn"></i> One Way
             </button>
+            <button type="button" class="btn btn-trip-pill" id="btnMultiCity" data-trip-type="multi-city">
+              <i class="bi bi-signpost-split me-1"></i> Multi City
+            </button>
             <input type="hidden" name="trip_type" id="tripTypeInput" value="round-trip">
           </div>
 
@@ -100,7 +103,7 @@ Unlock private consolidator fares and unpublished lie-flat cabin inventory to In
         </div>
 
         <!-- Inputs Row 1: Departure, Destination, Departure Date, Return Date -->
-        <div class="row g-2 mb-2">
+        <div class="row g-2 mb-2" id="singleRouteRow">
 
           <!-- Combined Route Box (From + Swap Button + To) -->
           <div class="col-lg-6 col-12">
@@ -162,6 +165,107 @@ Unlock private consolidator fares and unpublished lie-flat cabin inventory to In
             </div>
           </div>
 
+        </div>
+
+        <!-- Multi-City Container (Hidden by default, shown when Multi City is selected) -->
+        <div id="multiCityContainer" class="d-none mb-2">
+          <div id="multiCityLegs" class="d-flex flex-column gap-2">
+            <!-- Leg 1 -->
+            <div class="multi-city-leg" data-leg-index="1">
+              <div class="row g-2 align-items-stretch">
+                <div class="col-lg-8 col-12">
+                  <div class="route-fields-container d-flex align-items-center h-100">
+                    <div class="search-input-box flex-fill route-box-from">
+                      <div class="input-box-inner d-flex align-items-center gap-2">
+                        <span class="material-icons-round input-icon">location_on</span>
+                        <div class="flex-grow-1 min-w-0">
+                          <label class="input-label">FLIGHT 1 · FROM</label>
+                          <input type="text" class="form-control form-control-naked multi-origin" name="multi_origin[]" placeholder="City or Airport (e.g. JFK)" value="New York (JFK)" disabled>
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-swap-airports btn-swap-multi" title="Swap Departure and Destination" aria-label="Swap airports">
+                      <i class="bi bi-arrow-left-right"></i>
+                    </button>
+                    <div class="search-input-box flex-fill route-box-to">
+                      <div class="input-box-inner d-flex align-items-center gap-2">
+                        <span class="material-icons-round input-icon">location_on</span>
+                        <div class="flex-grow-1 min-w-0">
+                          <label class="input-label">TO</label>
+                          <input type="text" class="form-control form-control-naked multi-destination" name="multi_destination[]" placeholder="City or Airport (e.g. LHR)" value="London (LHR)" disabled>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-4 col-12 d-flex gap-2">
+                  <div class="search-input-box flex-grow-1">
+                    <div class="input-box-inner d-flex align-items-center gap-2">
+                      <span class="material-icons-round input-icon">calendar_month</span>
+                      <div class="flex-grow-1 min-w-0">
+                        <label class="input-label">DEPARTURE DATE</label>
+                        <input type="date" class="form-control form-control-naked multi-date" name="multi_date[]" value="2026-11-16" disabled>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-remove-leg d-none" title="Remove Flight" aria-label="Remove flight">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leg 2 -->
+            <div class="multi-city-leg" data-leg-index="2">
+              <div class="row g-2 align-items-stretch">
+                <div class="col-lg-8 col-12">
+                  <div class="route-fields-container d-flex align-items-center h-100">
+                    <div class="search-input-box flex-fill route-box-from">
+                      <div class="input-box-inner d-flex align-items-center gap-2">
+                        <span class="material-icons-round input-icon">location_on</span>
+                        <div class="flex-grow-1 min-w-0">
+                          <label class="input-label">FLIGHT 2 · FROM</label>
+                          <input type="text" class="form-control form-control-naked multi-origin" name="multi_origin[]" placeholder="City or Airport (e.g. LHR)" value="London (LHR)" disabled>
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-swap-airports btn-swap-multi" title="Swap Departure and Destination" aria-label="Swap airports">
+                      <i class="bi bi-arrow-left-right"></i>
+                    </button>
+                    <div class="search-input-box flex-fill route-box-to">
+                      <div class="input-box-inner d-flex align-items-center gap-2">
+                        <span class="material-icons-round input-icon">location_on</span>
+                        <div class="flex-grow-1 min-w-0">
+                          <label class="input-label">TO</label>
+                          <input type="text" class="form-control form-control-naked multi-destination" name="multi_destination[]" placeholder="City or Airport (e.g. DEL)" value="New Delhi (DEL)" disabled>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-4 col-12 d-flex gap-2">
+                  <div class="search-input-box flex-grow-1">
+                    <div class="input-box-inner d-flex align-items-center gap-2">
+                      <span class="material-icons-round input-icon">calendar_month</span>
+                      <div class="flex-grow-1 min-w-0">
+                        <label class="input-label">DEPARTURE DATE</label>
+                        <input type="date" class="form-control form-control-naked multi-date" name="multi_date[]" value="2026-11-23" disabled>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-remove-leg d-none" title="Remove Flight" aria-label="Remove flight">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-start mt-2">
+            <button type="button" class="btn btn-add-leg" id="btnAddFlightLeg">
+              <i class="bi bi-plus-circle me-1"></i> Add Another Flight
+            </button>
+          </div>
         </div>
 
         <!-- Inputs Row 2: Travelers, Cabin Class, Email Address, & Phone Number -->
